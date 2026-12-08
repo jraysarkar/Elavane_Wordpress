@@ -1119,6 +1119,13 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 	font: inherit;
 }
 
+/* Our Story: the opening line, a little larger, in the display face. */
+.elvane-text-page .page-content p.elvane-story-lead {
+	margin: 8px 0 32px;
+	color: var(--elvane-black);
+	font: 400 clamp(20px, 2.4vw, 26px)/1.4 var(--elvane-display, serif);
+}
+
 .elvane-text-page .page-content :is(h2, h3, h4) {
 	margin: 36px 0 12px;
 	color: var(--elvane-black);
@@ -1164,7 +1171,7 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 .elvane-products ul.products {
 	display: grid !important;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 40px 16px !important;
+	gap: 24px 10px !important;
 	margin: 0 !important;
 	padding: 0 var(--elvane-gutter) !important;
 }
@@ -2019,7 +2026,7 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 	.woocommerce ul.products,
 	.elvane-products ul.products {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 28px 8px !important;
+		gap: 20px 6px !important;
 		padding: 0 8px !important;
 	}
 

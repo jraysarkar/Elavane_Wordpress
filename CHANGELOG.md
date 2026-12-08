@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.2 – Scrolling shop, Our Story (8 Dec 2026)
+
+Live and dev both run this version.
+
+### For customers
+- Products load while scrolling: the home page "New arrivals" keeps adding
+  the next batch until every product is shown, then "View all products";
+  Shop, category and search pages load the next page at the bottom instead
+  of the 1 2 3 → page buttons.
+- Tighter product grids: 24 px between rows and 10 px between columns on
+  computers, 20 px / 6 px on phones.
+- New Our Story page (in the menu after About): brand story with photo
+  galleries. Text: `ops/content/our-story-live.html` (live) and
+  `ops/content/our-story.html` (dev draft).
+- Printed T-shirts switch photos when a colour is clicked (colour galleries
+  set up in Smart Variations Images).
+
+### Fixes
+- Product page (computer): the Shop menu stays open over the product photo.
+- My account → Wishlist opens the wishlist; logging out goes to the home page.
+
+### Operations
+- Dev refreshed from live on 8 Dec (database, photos, plugins), with dev's
+  safety settings restored: Razorpay test keys, no real email, Facebook and
+  Google Analytics plugins off, live API keys removed, noindex.
+- `ops/manifest/` updated to live's plugin and theme versions.
+
 ## 2.0.1 – Fixes after go-live (14 Nov 2026)
 
 Found while testing the live store end to end (orders, emails, iCarry, admin).

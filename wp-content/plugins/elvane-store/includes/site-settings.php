@@ -24,7 +24,16 @@ function elvane_site_defaults() {
 		'new_title'     => 'New arrivals',
 		'new_link'      => 'View all',
 		'new_count'     => 8,
+		'top_banners'   => 1,
+		'collections_title' => 'Collections',
 		'strip'         => "Less noise\nMore style\nNew arrivals\nElvane",
+		'cat_title'     => 'Shop by category',
+		'benefits'      => "Free delivery | On every prepaid order\nCash on delivery | Pay when your order arrives\nSecure payments | UPI, cards and net banking",
+		'story_title'   => 'Made for the everyday',
+		'story_text'    => "Less noise. More style.\nClothes that look sharp, feel easy and fit the way you actually live.",
+		'story_button'  => 'Read our story',
+		'story_url'     => '/our-story/',
+		'story_image'   => 0,
 		'login_image'   => 0,
 		'cod_charge'    => 100,
 		'prepaid_charge' => 0,
@@ -100,13 +109,24 @@ add_action( 'admin_init', 'elvane_site_register_setting' );
 function elvane_site_sanitize( $in ) {
 	$in  = is_array( $in ) ? $in : array();
 	$out = elvane_site_defaults();
-	foreach ( array( 'announcement', 'social', 'strip' ) as $key ) {
+	foreach ( array( 'announcement', 'social', 'strip', 'benefits', 'story_text' ) as $key ) {
 		$out[ $key ] = isset( $in[ $key ] ) ? sanitize_textarea_field( $in[ $key ] ) : $out[ $key ];
 	}
-	foreach ( array( 'new_title', 'new_link' ) as $key ) {
+	foreach ( array( 'new_title', 'new_link', 'cat_title', 'collections_title', 'story_title', 'story_button' ) as $key ) {
 		$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $out[ $key ];
 	}
+	// A page address on this site (/our-story/) or a full https:// link.
+	if ( isset( $in['story_url'] ) ) {
+		$url = trim( (string) $in['story_url'] );
+		if ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) {
+			$out['story_url'] = '/' . ltrim( (string) wp_parse_url( esc_url_raw( home_url( $url ) ), PHP_URL_PATH ), '/' );
+		} else {
+			$out['story_url'] = esc_url_raw( $url, array( 'http', 'https' ) );
+		}
+	}
+	$out['story_image']    = isset( $in['story_image'] ) ? absint( $in['story_image'] ) : 0;
 	$out['new_count']      = isset( $in['new_count'] ) ? max( 0, min( 24, absint( $in['new_count'] ) ) ) : $out['new_count'];
+	$out['top_banners']    = isset( $in['top_banners'] ) ? max( 0, min( 30, absint( $in['top_banners'] ) ) ) : $out['top_banners'];
 	$out['login_image']    = isset( $in['login_image'] ) ? absint( $in['login_image'] ) : 0;
 	$out['cod_charge']     = isset( $in['cod_charge'] ) ? max( 0, round( (float) $in['cod_charge'], 2 ) ) : $out['cod_charge'];
 	$out['prepaid_charge'] = isset( $in['prepaid_charge'] ) ? max( 0, round( (float) $in['prepaid_charge'], 2 ) ) : $out['prepaid_charge'];
@@ -162,10 +182,58 @@ function elvane_site_settings_page() {
 					<td><p class="description"><a href="<?php echo esc_url( admin_url( 'edit.php?post_type=elvane_banner' ) ); ?>"><?php esc_html_e( 'Banners → Home banners', 'elvane-store' ); ?></a></p></td>
 				</tr>
 				<tr>
+					<th><label for="elvane-cat-title"><?php esc_html_e( 'Shop by category heading', 'elvane-store' ); ?></label></th>
+					<td>
+						<input id="elvane-cat-title" type="text" class="regular-text" name="<?php echo esc_attr( $field( 'cat_title' ) ); ?>" value="<?php echo esc_attr( $value( 'cat_title' ) ); ?>">
+						<p class="description">
+							<?php
+							printf(
+								/* translators: %s: link to Products → Categories */
+								esc_html__( 'Below the banners: every category that has products, in the order of %s. Photo: the category Thumbnail, or its newest product photo. A category can be hidden there with "Hide on the home page". Leave the heading empty to hide this block.', 'elvane-store' ),
+								'<a href="' . esc_url( admin_url( 'edit-tags.php?taxonomy=product_cat&post_type=product' ) ) . '">' . esc_html__( 'Products → Categories', 'elvane-store' ) . '</a>'
+							);
+							?>
+						</p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="elvane-benefits"><?php esc_html_e( 'Why Elvane (benefits)', 'elvane-store' ); ?></label></th>
+					<td>
+						<textarea id="elvane-benefits" class="large-text" rows="4" name="<?php echo esc_attr( $field( 'benefits' ) ); ?>"><?php echo esc_textarea( $value( 'benefits' ) ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'One per line: Title | short text — e.g. Free delivery | On every prepaid order. Leave empty to hide.', 'elvane-store' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="elvane-story-title"><?php esc_html_e( 'Our Story block heading', 'elvane-store' ); ?></label></th>
+					<td>
+						<input id="elvane-story-title" type="text" class="regular-text" name="<?php echo esc_attr( $field( 'story_title' ) ); ?>" value="<?php echo esc_attr( $value( 'story_title' ) ); ?>">
+						<p class="description"><?php esc_html_e( 'A photo with a short text and a button, at the end of the home page. Leave the heading empty to hide it.', 'elvane-store' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="elvane-story-text"><?php esc_html_e( 'Our Story block text', 'elvane-store' ); ?></label></th>
+					<td><textarea id="elvane-story-text" class="large-text" rows="3" name="<?php echo esc_attr( $field( 'story_text' ) ); ?>"><?php echo esc_textarea( $value( 'story_text' ) ); ?></textarea></td>
+				</tr>
+				<tr>
+					<th><label for="elvane-story-button"><?php esc_html_e( 'Our Story button', 'elvane-store' ); ?></label></th>
+					<td>
+						<input id="elvane-story-button" type="text" class="regular-text" name="<?php echo esc_attr( $field( 'story_button' ) ); ?>" value="<?php echo esc_attr( $value( 'story_button' ) ); ?>">
+						<input id="elvane-story-url" type="text" class="regular-text" name="<?php echo esc_attr( $field( 'story_url' ) ); ?>" value="<?php echo esc_attr( $value( 'story_url' ) ); ?>" placeholder="/our-story/" aria-label="<?php esc_attr_e( 'Button link', 'elvane-store' ); ?>">
+						<p class="description"><?php esc_html_e( 'Button text, then its link: a page address such as /our-story/ or a full https:// link.', 'elvane-store' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th><?php esc_html_e( 'Our Story photo', 'elvane-store' ); ?></th>
+					<td>
+						<?php elvane_banner_image_field( $field( 'story_image' ), (int) $value( 'story_image' ) ); ?>
+						<p class="description"><?php esc_html_e( 'Empty: the first photo on the linked page.', 'elvane-store' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th><label for="elvane-strip"><?php esc_html_e( 'Scrolling words', 'elvane-store' ); ?></label></th>
 					<td>
 						<textarea id="elvane-strip" class="large-text" rows="4" name="<?php echo esc_attr( $field( 'strip' ) ); ?>"><?php echo esc_textarea( $value( 'strip' ) ); ?></textarea>
-						<p class="description"><?php esc_html_e( 'The large moving text above the latest products. One per line; leave empty to hide it.', 'elvane-store' ); ?></p>
+						<p class="description"><?php esc_html_e( 'The large moving text above the Collections grid. One per line; leave empty to hide it.', 'elvane-store' ); ?></p>
 					</td>
 				</tr>
 				<tr>
@@ -180,8 +248,20 @@ function elvane_site_settings_page() {
 					<th><label for="elvane-new-count"><?php esc_html_e( 'Number of latest products', 'elvane-store' ); ?></label></th>
 					<td>
 						<input id="elvane-new-count" type="number" min="0" max="24" step="1" class="small-text" name="<?php echo esc_attr( $field( 'new_count' ) ); ?>" value="<?php echo esc_attr( $value( 'new_count' ) ); ?>">
-						<p class="description"><?php esc_html_e( 'Newest published products, 4 per row. 0 hides the block.', 'elvane-store' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Newest published products, 4 per row, shown right under the top banner with a "View all products" button. 0 hides the block.', 'elvane-store' ); ?></p>
 					</td>
+				</tr>
+				<tr>
+					<th><label for="elvane-top-banners"><?php esc_html_e( 'Banners at the top', 'elvane-store' ); ?></label></th>
+					<td>
+						<input id="elvane-top-banners" type="number" min="0" max="30" step="1" class="small-text" name="<?php echo esc_attr( $field( 'top_banners' ) ); ?>" value="<?php echo esc_attr( $value( 'top_banners' ) ); ?>">
+						<p class="description"><?php esc_html_e( 'How many banners (in Banners order) open the home page full screen. The rest appear further down as a compact Collections grid, after the products and categories. 1 is best for new visitors: they reach products in one scroll.', 'elvane-store' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th><label for="elvane-collections-title"><?php esc_html_e( 'Collections heading', 'elvane-store' ); ?></label></th>
+					<td><input id="elvane-collections-title" type="text" class="regular-text" name="<?php echo esc_attr( $field( 'collections_title' ) ); ?>" value="<?php echo esc_attr( $value( 'collections_title' ) ); ?>">
+						<p class="description"><?php esc_html_e( 'Above the grid of the other banners. Leave empty for no heading.', 'elvane-store' ); ?></p></td>
 				</tr>
 			</table>
 

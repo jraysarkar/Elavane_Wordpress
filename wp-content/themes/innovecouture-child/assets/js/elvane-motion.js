@@ -125,7 +125,9 @@
 	// products that speeds up (and turns round) with the scroll.
 	var home = document.querySelector( '.elvane-home' );
 	var stripWords = home ? readList( home, 'data-strip' ) : [];
-	var newArrivals = home && home.querySelector( '.elvane-section' );
+	// It sits above the Collections grid (lower down), so the first thing under
+	// the top banner is products.
+	var newArrivals = home && ( home.querySelector( '.elvane-collections' ) || home.querySelector( '.elvane-benefits' ) || home.querySelector( '.elvane-section--new' ) || home.querySelector( '.elvane-section' ) );
 	if ( newArrivals && stripWords.length ) {
 		var strip = document.createElement( 'div' );
 		strip.className = 'elvane-strip';

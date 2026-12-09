@@ -75,7 +75,7 @@ add_filter( 'enter_title_here', 'elvane_banner_title_placeholder', 10, 2 );
  * Banner settings saved on the post.
  *
  * @param int $post_id Banner ID.
- * @return array { layout, link_type, link_term, link_url, button, image2, video }
+ * @return array { layout, link_type, link_term, link_url, button, image2, video, products }
  */
 function elvane_banner_settings( $post_id ) {
 	$get = function ( $key, $default = '' ) use ( $post_id ) {
@@ -90,6 +90,8 @@ function elvane_banner_settings( $post_id ) {
 		'button'    => $get( 'button', __( 'Shop now', 'elvane-store' ) ),
 		'image2'    => (int) $get( 'image2', 0 ),
 		'video'     => (int) $get( 'video', 0 ),
+		// Up to 4 product IDs shown with the banner in the home page Collections.
+		'products'  => array_slice( array_values( array_filter( array_map( 'absint', explode( ',', (string) $get( 'products', '' ) ) ) ) ), 0, 4 ),
 	);
 }
 
@@ -190,6 +192,22 @@ function elvane_banner_meta_box_html( $post ) {
 				<p class="description"><?php esc_html_e( 'A short MP4 that plays silently on a loop in place of the banner photo (the photo shows while it loads). Keep it short and light: about 5–15 seconds, under 5 MB.', 'elvane-store' ); ?></p>
 			</td>
 		</tr>
+		<tr>
+			<th><label for="elvane-banner-products"><?php esc_html_e( 'Products (Collections)', 'elvane-store' ); ?></label></th>
+			<td>
+				<select id="elvane-banner-products" class="wc-product-search" multiple="multiple" style="width: 100%; max-width: 520px;" name="elvane_banner[products][]" data-placeholder="<?php esc_attr_e( 'Search for a product…', 'elvane-store' ); ?>" data-action="woocommerce_json_search_products">
+					<?php
+					foreach ( $s['products'] as $product_id ) {
+						$product = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : null;
+						if ( $product ) {
+							printf( '<option value="%d" selected="selected">%s</option>', (int) $product_id, esc_html( wp_strip_all_tags( $product->get_formatted_name() ) ) );
+						}
+					}
+					?>
+				</select>
+				<p class="description"><?php esc_html_e( 'Pick 1 to 4 products to show next to this banner in the home page Collections (in this order). Leave empty to show the 4 newest products from the category the banner links to. Only the first 4 are used.', 'elvane-store' ); ?></p>
+			</td>
+		</tr>
 		<tr class="elvane-banner-image2">
 			<th><?php esc_html_e( 'Second photo (hero only)', 'elvane-store' ); ?></th>
 			<td>
@@ -247,6 +265,9 @@ function elvane_banner_save( $post_id ) {
 		'button'    => sanitize_text_field( $in['button'] ?? '' ),
 		'image2'    => absint( $in['image2'] ?? 0 ),
 		'video'     => elvane_banner_video_id( $in['video'] ?? 0 ),
+		'products'  => implode( ',', array_slice( array_values( array_unique( array_filter( array_map( 'absint', (array) ( $in['products'] ?? array() ) ), function ( $id ) {
+			return 'product' === get_post_type( $id );
+		} ) ) ), 0, 4 ) ),
 	);
 	foreach ( $save as $key => $value ) {
 		update_post_meta( $post_id, '_elvane_banner_' . $key, $value );
@@ -322,6 +343,11 @@ function elvane_banner_admin_assets( $hook ) {
 		return;
 	}
 	wp_enqueue_media();
+	if ( 'elvane_banner' === $screen->post_type && 'post' === $screen->base ) {
+		// WooCommerce's product search box for "Products (Collections)".
+		wp_enqueue_script( 'wc-enhanced-select' );
+		wp_enqueue_style( 'woocommerce_admin_styles' );
+	}
 	wp_enqueue_script( 'elvane-banners-admin', ELVANE_STORE_URL . 'assets/banners-admin.js', array( 'jquery' ), elvane_store_asset_version( 'assets/banners-admin.js' ), true );
 }
 add_action( 'admin_enqueue_scripts', 'elvane_banner_admin_assets' );
@@ -438,45 +464,130 @@ function elvane_home_shortcode() {
 		'orderby'     => array( 'menu_order' => 'ASC', 'date' => 'ASC' ),
 	) );
 
+	// Products come first: only the first "Banners at the top" (Banners →
+	// Site settings) open the page; the rest follow as a compact Collections
+	// grid further down, so a new visitor reaches products in one scroll.
+	$top_count = max( 0, min( count( $banners ), (int) elvane_site( 'top_banners' ) ) );
+	$top       = array_slice( $banners, 0, $top_count );
+	$rest      = array_slice( $banners, $top_count );
+
 	$html  = '';
-	$count = count( $banners );
+	$count = count( $top );
 	for ( $i = 0; $i < $count; $i++ ) {
 		$first  = 0 === $i;
-		$layout = elvane_banner_settings( $banners[ $i ]->ID )['layout'];
-		$next   = $banners[ $i + 1 ] ?? null;
+		$layout = elvane_banner_settings( $top[ $i ]->ID )['layout'];
+		$next   = $top[ $i + 1 ] ?? null;
 		if ( 'half' === $layout && $next && 'half' === elvane_banner_settings( $next->ID )['layout'] ) {
 			$html .= '<div class="elvane-pair elvane-stack">' .
-				elvane_banner_html( $banners[ $i ], $first, 'elvane-tile--half' ) .
+				elvane_banner_html( $top[ $i ], $first, 'elvane-tile--half' ) .
 				elvane_banner_html( $next, $first, 'elvane-tile--half' ) . '</div>';
 			++$i;
 			continue;
 		}
 		// A half banner without a partner is shown full width.
-		$html .= elvane_banner_html( $banners[ $i ], $first, 'elvane-stack' );
+		$html .= elvane_banner_html( $top[ $i ], $first, 'elvane-stack' );
 	}
 
-	// Latest products (heading, link text and number from Banners → Site settings).
-	// The first batch is in the page; scrolling loads the next batches
-	// (assets/home-more.js), then "View all products" leads to Shop.
+	// Latest products (heading, link text and number from Banners → Site settings),
+	// straight under the top banner, with a clear button on to Shop.
 	$count = (int) elvane_site( 'new_count' );
 	if ( $count > 0 ) {
 		$link  = elvane_site( 'new_link' );
 		$shop  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
 		$html .= sprintf(
-			'<section class="elvane-section"><div class="elvane-section__head"><h2 class="elvane-section__title">%s</h2>%s</div><div class="elvane-products" data-elvane-more="%s">%s</div><div class="elvane-more"><span class="elvane-more__status" aria-live="polite"></span><span class="elvane-textlink"><a href="%s">%s</a></span></div></section>',
+			'<section class="elvane-section elvane-section--new"><div class="elvane-section__head"><h2 class="elvane-section__title">%s</h2>%s</div><div class="elvane-products">%s</div><div class="elvane-more"><a class="elvane-button" href="%s">%s</a></div></section>',
 			esc_html( elvane_site( 'new_title' ) ),
 			$link ? '<span class="elvane-textlink"><a href="' . esc_url( $shop ) . '">' . esc_html( $link ) . '</a></span>' : '',
-			esc_attr( wp_json_encode( array( 'total' => elvane_home_product_total() ) ) ),
 			elvane_home_products( 1 ),
 			esc_url( $shop ),
 			esc_html__( 'View all products', 'elvane-store' )
 		);
 	}
 
+	// Shop by category (home-sections.php).
+	$html .= elvane_home_categories_html();
+
+	// The other banners: Collections, one row per banner: the banner card, then
+	// 1–4 of its products (picked on the banner, or the newest in its category).
+	if ( $rest ) {
+		$rows = '';
+		foreach ( $rest as $banner ) {
+			$rows .= sprintf(
+				'<div class="elvane-collection">%s%s</div>',
+				elvane_banner_html( $banner, false, 'elvane-tile--card' ),
+				elvane_collection_products_html( $banner )
+			);
+		}
+		$title = elvane_site( 'collections_title' );
+		$html .= sprintf(
+			'<section class="elvane-section elvane-collections">%s<div class="elvane-collections__list">%s</div></section>',
+			$title ? '<div class="elvane-section__head"><h2 class="elvane-section__title">' . esc_html( $title ) . '</h2></div>' : '',
+			$rows
+		);
+	}
+
+	// Why Elvane and the Our Story teaser (home-sections.php).
+	$html .= elvane_home_benefits_html() . elvane_home_story_html();
+
 	// The large scrolling words above the latest products (elvane-motion.js).
 	return sprintf( '<div class="elvane-home" data-strip="%s">%s</div>', esc_attr( wp_json_encode( elvane_site_lines( 'strip' ) ) ), $html );
 }
 add_shortcode( 'elvane_home', 'elvane_home_shortcode' );
+
+/**
+ * Products shown with a banner in Collections: the ones picked on the banner
+ * (published and visible in the catalogue, in the picked order), otherwise the
+ * 4 newest from the category the banner links to (or from the whole shop).
+ *
+ * @param WP_Post $banner Banner post.
+ * @return int[] 0 to 4 product IDs.
+ */
+function elvane_collection_product_ids( $banner ) {
+	if ( ! function_exists( 'wc_get_products' ) ) {
+		return array();
+	}
+	$s    = elvane_banner_settings( $banner->ID );
+	$args = array(
+		'status'     => 'publish',
+		'visibility' => 'catalog',
+		'limit'      => 4,
+		'return'     => 'ids',
+	);
+	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+		$args['stock_status'] = 'instock';
+	}
+	if ( $s['products'] ) {
+		$ids = wc_get_products( $args + array( 'include' => $s['products'] ) );
+		// Keep the order chosen in the admin.
+		$ids = array_values( array_intersect( $s['products'], array_map( 'intval', $ids ) ) );
+		if ( $ids ) {
+			return $ids;
+		}
+	}
+	$args += array( 'orderby' => 'date', 'order' => 'DESC' );
+	if ( 'category' === $s['link_type'] && $s['link_term'] ) {
+		$term = get_term( $s['link_term'], 'product_cat' );
+		if ( ! $term || is_wp_error( $term ) ) {
+			return array();
+		}
+		$args['category'] = array( $term->slug );
+	}
+	return array_map( 'intval', wc_get_products( $args ) );
+}
+
+/**
+ * The product cards for one Collections row (WooCommerce's own product cards).
+ *
+ * @param WP_Post $banner Banner post.
+ * @return string
+ */
+function elvane_collection_products_html( $banner ) {
+	$ids = elvane_collection_product_ids( $banner );
+	if ( ! $ids ) {
+		return '';
+	}
+	return '<div class="elvane-collection__products">' . do_shortcode( sprintf( '[products ids="%s" orderby="post__in" columns="4" limit="4"]', implode( ',', $ids ) ) ) . '</div>';
+}
 
 /**
  * One batch of the home page's latest products, newest first. The batch size
@@ -542,7 +653,9 @@ function elvane_home_more_assets() {
 		)
 	);
 }
-add_action( 'wp_enqueue_scripts', 'elvane_home_more_assets' );
+// Not loaded any more: the home page shows one batch and a "View all products" button
+// (products now sit near the top, so endless loading would push everything else away).
+// add_action( 'wp_enqueue_scripts', 'elvane_home_more_assets' );
 
 /** Shop, category, tag and product search pages: next page loads while scrolling. */
 function elvane_archive_more_assets() {

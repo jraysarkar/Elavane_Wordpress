@@ -720,12 +720,30 @@ body {
 	flex-direction: column;
 	align-items: center;
 	gap: 14px;
+	z-index: 2;
 	pointer-events: none;
 	text-align: center;
 }
 
 .elvane-hero__caption {
 	inset: auto 0 14%;
+}
+
+/* Banner text stays readable on any photo: the words carry a faint light
+   halo, and the collection cards also get a soft light fade from the bottom.
+   The top banner has no fade (owner's choice): its photo shows as it is. */
+.elvane-tile::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	z-index: 1;
+	height: 46%;
+	background: linear-gradient(to top, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.72) 38%, rgba(255, 255, 255, 0) 100%);
+	pointer-events: none;
+}
+
+.elvane-home :is(.elvane-hero__caption, .elvane-tile__caption) :is(.elvane-display, .elvane-tile__eyebrow, .elvane-tile__eyebrow a, .elvane-tile__cta) {
+	text-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 4px rgba(255, 255, 255, 0.8);
 }
 
 .elvane-hero__caption a,
@@ -857,6 +875,328 @@ body {
 
 .elvane-home .elvane-more__sentinel {
 	height: 1px;
+}
+
+/* ---------- Home: Shop by category, Why Elvane, Our Story teaser (elvane-store home-sections.php) ---------- */
+
+.elvane-cats {
+	padding-bottom: 40px;
+}
+
+/* One row per group (Top, Bottom), 6 cards wide; longer rows scroll sideways */
+.elvane-cats__row {
+	margin: 0 0 36px;
+}
+
+.elvane-cats__row-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	padding: 0 var(--elvane-gutter) 14px;
+}
+
+.elvane-home .elvane-cats__group {
+	margin: 0;
+	color: var(--elvane-black);
+	font: 500 clamp(24px, 2.2vw, 32px)/1 var(--elvane-display);
+	text-transform: uppercase;
+}
+
+.elvane-cats__rail {
+	position: relative;
+}
+
+.elvane-home .elvane-cats__list {
+	--elvane-cats-gap: 10px;
+	display: flex;
+	gap: var(--elvane-cats-gap);
+	margin: 0;
+	padding: 0 var(--elvane-gutter);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scroll-padding: 0 var(--elvane-gutter);
+	scrollbar-width: none;
+	list-style: none;
+}
+
+.elvane-home .elvane-cats__list::-webkit-scrollbar {
+	display: none;
+}
+
+.elvane-cats__item {
+	flex: 0 0 calc((100% - 5 * var(--elvane-cats-gap)) / 6);
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+/* Last card of a row: "Shop all Top →" */
+.elvane-cats__item--all .elvane-cats__img {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--elvane-black);
+}
+
+.elvane-cats__all {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 0 12px;
+	color: var(--elvane-white);
+	font: 500 clamp(22px, 2vw, 30px)/1.05 var(--elvane-display);
+	text-align: center;
+	text-transform: uppercase;
+	transition: gap 0.3s var(--elvane-ease);
+}
+
+.elvane-cats__link:hover .elvane-cats__all {
+	gap: 16px;
+}
+
+.elvane-cats__arrow {
+	position: absolute;
+	top: calc(50% - 40px);
+	z-index: 2;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--elvane-line);
+	border-radius: 50%;
+	background: var(--elvane-white);
+	color: var(--elvane-black);
+	font: 400 18px/1 var(--elvane-font);
+	cursor: pointer;
+	transition: background-color 0.2s var(--elvane-ease), color 0.2s var(--elvane-ease);
+}
+
+.elvane-cats__arrow:hover {
+	background: var(--elvane-black);
+	color: var(--elvane-white);
+}
+
+.elvane-cats__arrow[hidden] {
+	display: none;
+}
+
+.elvane-cats__arrow--prev {
+	left: calc(var(--elvane-gutter) + 8px);
+}
+
+.elvane-cats__arrow--next {
+	right: calc(var(--elvane-gutter) + 8px);
+}
+
+.elvane-home .elvane-cats__link {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	color: var(--elvane-black);
+	text-decoration: none;
+}
+
+.elvane-cats__img {
+	display: block;
+	aspect-ratio: 2 / 3;
+	margin-bottom: 6px;
+	overflow: hidden;
+	background: #f2f2f0;
+}
+
+.elvane-cats__img img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover;
+	object-position: center top;
+	transition: transform 1.2s var(--elvane-ease);
+}
+
+.elvane-cats__link:hover .elvane-cats__img img {
+	transform: scale(1.05);
+}
+
+.elvane-cats__name {
+	font: 400 12px/1.2 var(--elvane-font);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.elvane-cats__count {
+	color: var(--elvane-grey-text);
+	font: 400 11px/1 var(--elvane-font);
+}
+
+.elvane-cats__link:hover .elvane-cats__name {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+
+/* Why Elvane: a quiet row of three benefits */
+.elvane-benefits {
+	padding: 0;
+}
+
+.elvane-home .elvane-benefits__list {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.elvane-benefits__item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 36px var(--elvane-gutter);
+	text-align: center;
+}
+
+.elvane-benefits__item + .elvane-benefits__item {
+	border-left: 1px solid var(--elvane-line);
+}
+
+.elvane-benefits__title {
+	color: var(--elvane-black);
+	font: 500 clamp(20px, 1.8vw, 26px)/1.1 var(--elvane-display);
+	text-transform: uppercase;
+}
+
+.elvane-benefits__text {
+	color: var(--elvane-grey-text);
+	font: 400 12px/1.5 var(--elvane-font);
+}
+
+/* Our Story teaser: photo on one side, words on the other */
+.elvane-story-teaser {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	padding: 0;
+}
+
+.elvane-story-teaser--text {
+	grid-template-columns: 1fr;
+}
+
+.elvane-story-teaser__img {
+	aspect-ratio: 4 / 5;
+	max-height: 90vh;
+	overflow: hidden;
+}
+
+.elvane-story-teaser__img img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover;
+	object-position: center top;
+}
+
+.elvane-story-teaser__body {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	gap: 22px;
+	padding: 64px clamp(24px, 6vw, 96px);
+}
+
+.elvane-story-teaser--text .elvane-story-teaser__body {
+	align-items: center;
+	text-align: center;
+}
+
+.elvane-home .elvane-story-teaser__title {
+	margin: 0;
+	color: var(--elvane-black);
+	font: 500 clamp(36px, 4.6vw, 68px)/0.95 var(--elvane-display);
+	letter-spacing: -0.01em;
+	text-transform: uppercase;
+}
+
+.elvane-home .elvane-story-teaser__text {
+	max-width: 440px;
+	margin: 0;
+	color: var(--elvane-grey-text);
+	font: 400 14px/1.7 var(--elvane-font);
+}
+
+.elvane-home .elvane-story-teaser__cta {
+	padding: 14px 28px;
+	border: 1px solid var(--elvane-black);
+	color: var(--elvane-black);
+	font: 400 12px/1 var(--elvane-font);
+	letter-spacing: 0.06em;
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: background-color 0.25s var(--elvane-ease), color 0.25s var(--elvane-ease);
+}
+
+.elvane-home .elvane-story-teaser__cta:hover {
+	background: var(--elvane-black);
+	color: var(--elvane-white);
+}
+
+@media (max-width: 1024px) {
+	.elvane-cats__item {
+		flex-basis: calc((100% - 3 * var(--elvane-cats-gap)) / 4);
+	}
+}
+
+@media (max-width: 767px) {
+	/* Phones: swipe each row; no arrows */
+	.elvane-home .elvane-cats__list {
+		--elvane-cats-gap: 8px;
+	}
+
+	.elvane-cats__item {
+		flex-basis: 40vw;
+	}
+
+	.elvane-cats__arrow {
+		display: none !important;
+	}
+
+	.elvane-cats__all {
+		font-size: 19px;
+	}
+
+	.elvane-cats__row {
+		margin-bottom: 28px;
+	}
+
+	.elvane-home .elvane-benefits__list {
+		grid-auto-flow: row;
+	}
+
+	.elvane-benefits__item {
+		padding: 22px var(--elvane-gutter);
+	}
+
+	.elvane-benefits__item + .elvane-benefits__item {
+		border-top: 1px solid var(--elvane-line);
+		border-left: 0;
+	}
+
+	.elvane-story-teaser {
+		grid-template-columns: 1fr;
+	}
+
+	.elvane-story-teaser__img {
+		aspect-ratio: 4 / 5;
+		max-height: 70vh;
+	}
+
+	.elvane-story-teaser__body {
+		padding: 36px var(--elvane-gutter) 48px;
+	}
 }
 
 /* ---------- Category page banner (Products → Categories → Banner image) ---------- */
@@ -1106,6 +1446,12 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 	padding-bottom: 8px;
 }
 
+/* The title box sits inside the padded column already: no second indent,
+   so the title lines up with the text below it. */
+.elvane-text-page #sub-header .meta-header .limit-wrapper {
+	padding: 0;
+}
+
 .elvane-text-page .page-content {
 	padding: 0 0 72px;
 	color: #333;
@@ -1230,7 +1576,7 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 .elvane-products ul.products {
 	display: grid !important;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 24px 10px !important;
+	gap: 16px 8px !important;
 	margin: 0 !important;
 	padding: 0 var(--elvane-gutter) !important;
 }
@@ -2085,7 +2431,7 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 	.woocommerce ul.products,
 	.elvane-products ul.products {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 20px 6px !important;
+		gap: 14px 6px !important;
 		padding: 0 8px !important;
 	}
 
@@ -2156,5 +2502,163 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 
 	.elvane-footer__bottom {
 		justify-content: center;
+	}
+}
+
+/* ---------- Home: products first (elvane-store banners.php) ----------
+   One top banner, a little shorter than the screen so the products below
+   peek out (a new visitor sees there is more), then New arrivals, categories
+   and the other banners as a compact Collections grid. Every banner shows a
+   real button, so it is obvious it can be clicked. */
+
+.elvane-home > .elvane-hero.elvane-stack {
+	/* The whole screen except a strip at the bottom where New arrivals peeks in. */
+	height: calc(100vh - 110px);
+	height: calc(100svh - 110px);
+	min-height: 520px;
+}
+
+.elvane-home .elvane-section--new {
+	padding-top: 36px;
+}
+
+.elvane-home .elvane-hero__caption .elvane-tile__cta,
+.elvane-home .elvane-tile__caption .elvane-tile__cta,
+.elvane-home .elvane-button {
+	display: inline-block;
+	padding: 14px 30px;
+	border: 1px solid var(--elvane-black);
+	background: var(--elvane-black);
+	color: var(--elvane-white);
+	font: 500 12px/1 var(--elvane-font);
+	letter-spacing: 0.1em;
+	text-decoration: none;
+	text-shadow: none;
+	text-transform: uppercase;
+	transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.elvane-home .elvane-hero__caption .elvane-tile__cta:hover,
+.elvane-home .elvane-tile__caption .elvane-tile__cta:hover,
+.elvane-home .elvane-button:hover {
+	background: var(--elvane-white);
+	color: var(--elvane-black);
+}
+
+.elvane-home .elvane-section--new .elvane-more {
+	padding: 32px var(--elvane-gutter) 56px;
+}
+
+.elvane-collections {
+	padding-bottom: 40px;
+}
+
+/* Collections: one row per banner, the banner card then 1–4 of its products,
+   on the same five columns (and 2:3 photo shape) as the product cards. */
+.elvane-collections__list {
+	display: flex;
+	flex-direction: column;
+	gap: 28px;
+}
+
+.elvane-collection {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 8px;
+	align-items: start;
+	padding: 0 var(--elvane-gutter);
+}
+
+.elvane-collection__products {
+	grid-column: span 4;
+}
+
+.elvane-home .elvane-collection__products .woocommerce {
+	margin: 0;
+}
+
+.elvane-home .elvane-collection__products ul.products {
+	gap: 16px 8px !important;
+	padding: 0 !important;
+}
+
+.elvane-home .elvane-tile--card {
+	height: auto;
+	min-height: 0;
+	aspect-ratio: 2 / 3;
+	border-top: 0;
+}
+
+.elvane-home .elvane-tile--card .elvane-tile__caption {
+	inset: auto 0 7%;
+	gap: 12px;
+	padding: 0 10px;
+}
+
+.elvane-home .elvane-tile--card .elvane-tile__eyebrow,
+.elvane-home .elvane-tile--card .elvane-tile__eyebrow a {
+	font-size: clamp(22px, 2.3vw, 36px);
+}
+
+.elvane-home .elvane-tile--card .elvane-tile__cta {
+	padding: 12px 22px;
+}
+
+@media (max-width: 767px) {
+	.elvane-home > .elvane-hero.elvane-stack {
+		height: calc(100vh - 170px);
+		height: calc(100svh - 170px);
+		min-height: 440px;
+	}
+
+	.elvane-home .elvane-section--new {
+		padding-top: 28px;
+	}
+
+	/* Phones: each collection is a sideways row (like Shop by category):
+	   the banner card first, then its products; swipe for more. */
+	.elvane-collections__list {
+		gap: 24px;
+	}
+
+	.elvane-collection {
+		display: flex;
+		gap: 6px;
+		padding: 0 8px;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding: 0 8px;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.elvane-collection::-webkit-scrollbar {
+		display: none;
+	}
+
+	.elvane-home .elvane-collection__products,
+	.elvane-home .elvane-collection__products .woocommerce,
+	.elvane-home .elvane-collection__products ul.products {
+		display: contents !important;
+	}
+
+	.elvane-home .elvane-collection > .elvane-tile--card,
+	.elvane-home .elvane-collection__products ul.products li.product {
+		flex: 0 0 44vw;
+		scroll-snap-align: start;
+	}
+
+	.elvane-home .elvane-tile--card .elvane-tile__caption {
+		gap: 8px;
+	}
+
+	.elvane-home .elvane-tile--card .elvane-tile__eyebrow,
+	.elvane-home .elvane-tile--card .elvane-tile__eyebrow a {
+		font-size: 19px;
+	}
+
+	.elvane-home .elvane-tile--card .elvane-tile__cta {
+		padding: 9px 14px;
+		font-size: 10px;
 	}
 }

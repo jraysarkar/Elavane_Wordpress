@@ -14,7 +14,7 @@ The full go-live runbook (steps, owners, checks, rollback) is the shared
 - `email-branding.php` — order emails (YayMail): Elvane black, Elvane footer.
   Dry run by default; `apply` saves the old templates to /root/backups first.
 
-Release notes: `CHANGELOG.md` (2.0.0).
+Release notes: `CHANGELOG.md`. Next release to live: `RELEASE-2.1.0.md` (checklist) with `release-2.1.0-data.php`.
 
 Other release scripts: `ops/elementor/build_templates.py` + `install.php`
 (header, footer, home page, menu, logo), `ops/banners/seed.php` (first home

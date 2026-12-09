@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ELVANE_CHILD_VERSION', '2.0.2' );
+define( 'ELVANE_CHILD_VERSION', '2.1.0' );
 
 /**
  * Load child styles and scripts after the parent theme's main stylesheet.

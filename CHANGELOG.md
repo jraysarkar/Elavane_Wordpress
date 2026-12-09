@@ -1,5 +1,52 @@
 # Changelog
 
+## 2.1.0 – Products first, Collections, faster pages (9 Dec 2026)
+
+On dev. Not on live yet: see `ops/release/RELEASE-2.1.0.md`.
+
+### For customers
+- Home page shows products first. One banner fills the first screen. Below
+  it, in order:
+  - New arrivals (8 newest, "View all products");
+  - Shop by category;
+  - Collections, where each other banner is a tall card beside up to 4 of its
+    products (a sideways row on phones);
+  - Why Elvane;
+  - Our Story.
+- Before, the first product was more than six phone screens down.
+- Taller hero (the screen minus the header). No white fade on the hero.
+  Banner text stays readable on any photo (soft halo), and the Hoodies text
+  no longer goes missing on phones.
+- Shop and category pages show the newest products first.
+- Tighter grids: 16 px between rows and 8 px between columns (14 px / 6 px
+  on phones). Collections rows sit 28 px apart.
+- About page: new text ("Elevating the Everyday.") and photo.
+- Our Story title aligned. Benefits read "UPI, cards and net banking" (the
+  word Razorpay is gone).
+
+### For the admin
+- Site settings:
+  - **Banners at the top** (how many open the page, default 1);
+  - **Collections heading**.
+- Each banner has **Products (Collections)**: pick 1–4 products in order, or
+  leave it empty for the 4 newest in its category.
+- **Clear page cache** in the admin bar. The cache also clears by itself
+  when products, stock, categories, banners, menus or settings are saved.
+
+### Speed
+- Guest page cache in nginx (30 min, never for cart, checkout, account or
+  logged-in visitors), gzip, and a larger PHP code cache. Pages went from
+  1–2 s to about 0.2–0.4 s of server time. Setup: `ops/server/`.
+- Guests no longer get a PHP session (the iCarry plugin started one on every
+  page): `wp-content/mu-plugins/elvane-no-guest-sessions.php`.
+
+### Operations
+- Dev products synced from live (8 new products, 88 variations, 50 photos).
+  Dev categories match live: Exclusives removed, Jeans banner as on live.
+- `ops/release/release-2.1.0-data.php`: live data for this release (sorting,
+  category photos, About page), dry run by default.
+- Admin guide updated (`ops/docs/Elvane Admin Guide.pdf`).
+
 ## 2.0.2 – Scrolling shop, Our Story (8 Dec 2026)
 
 Live and dev both run this version.

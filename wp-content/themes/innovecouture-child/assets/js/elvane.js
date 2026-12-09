@@ -56,9 +56,12 @@
 		}
 	} );
 
-	// Reveal captions and product cards as they enter the viewport.
+	// Reveal headings and product cards as they enter the viewport. Banner
+	// text is left out on purpose: it must always show, without waiting for
+	// a scroll event (pinned banners on phones could leave it hidden).
 	var revealTargets = document.querySelectorAll(
-		'.elvane-hero__caption, .elvane-tile__caption, .elvane-section__head, ul.products li.product'
+		'.elvane-section__head, ul.products li.product, ' +
+		'.elvane-cats__item, .elvane-benefits__item, .elvane-story-teaser__body'
 	);
 	if ( ! reduceMotion && 'IntersectionObserver' in window ) {
 		var observer = new IntersectionObserver( function ( entries ) {
@@ -114,13 +117,16 @@
 		var ticking = false;
 		var update = function () {
 			ticking = false;
-			var vh = window.innerHeight;
 			stack.forEach( function ( section, i ) {
 				var next = stack[ i + 1 ] || afterStack || section.nextElementSibling;
 				if ( ! next ) {
 					return;
 				}
-				var covered = 1 - next.getBoundingClientRect().top / vh;
+				// How far the next section has slid over this one, measured on
+				// this section's own height (the top banner can be shorter than
+				// the screen, so it must not count as covered on arrival).
+				var box = section.getBoundingClientRect();
+				var covered = box.height ? 1 - ( next.getBoundingClientRect().top - box.top ) / box.height : 0;
 				covered = Math.min( 1, Math.max( 0, covered ) );
 				section.style.setProperty( '--elvane-covered', covered.toFixed( 3 ) );
 			} );

@@ -2006,13 +2006,20 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 
 .single-product .summary .quantity {
 	flex: 0 0 72px;
+	height: 44px;
 	margin: 0 !important;
 }
 
+/* border-box: the 1px border and padding stay inside 72 × 44, level with the button */
 .single-product .summary .quantity input.qty,
 .single-product .summary .quantity .vamtam-quantity {
+	display: block;
+	box-sizing: border-box;
 	width: 100%;
 	height: 44px;
+	margin: 0;
+	padding: 0 4px;
+	text-align: center;
 	border: 1px solid var(--elvane-line);
 	border-radius: 0;
 	font: 400 12px/1 var(--elvane-font);

@@ -1,8 +1,8 @@
 # Changelog
 
-## 2.1.0 – Products first, Collections, faster pages (9 Dec 2026)
+## 2.1.1 / 2.1.0 – Products first, Collections, faster pages (9 Dec 2026)
 
-On dev. Not on live yet: see `ops/release/RELEASE-2.1.0.md`.
+Live and dev both run this version (released 9 Dec 2026 with `ops/release/RELEASE-2.1.0.md`).
 
 ### For customers
 - Home page shows products first. One banner fills the first screen. Below
@@ -37,6 +37,9 @@ On dev. Not on live yet: see `ops/release/RELEASE-2.1.0.md`.
 - Guest page cache in nginx (30 min, never for cart, checkout, account or
   logged-in visitors), gzip, and a larger PHP code cache. Pages went from
   1–2 s to about 0.2–0.4 s of server time. Setup: `ops/server/`.
+- Guests no longer get Facebook's server-set `_fbp` cookie. No pixel is
+  connected, and the cookie stopped every page being cached on live:
+  `wp-content/mu-plugins/elvane-cacheable-guest-pages.php` (2.1.1).
 - Guests no longer get a PHP session (the iCarry plugin started one on every
   page): `wp-content/mu-plugins/elvane-no-guest-sessions.php`.
 

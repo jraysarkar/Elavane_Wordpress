@@ -31,3 +31,25 @@ add_header X-Elvane-Cache $upstream_cache_status always;
 Setup: `mkdir -p /var/cache/nginx/elvane && chown www-data:www-data /var/cache/nginx/elvane`,
 back up `/etc/nginx`, `nginx -t`, `systemctl reload nginx`, `systemctl restart php8.3-fpm`.
 Undo: remove the conf.d file and the block, reload nginx.
+
+## Product photos (added 9 Dec 2026)
+
+Most page weight was photos: uploads are PNG, so a 600 × 900 card photo was
+400–950 KB and the product gallery loaded each 1.5–2 MB original for zoom.
+A product page with related products downloaded about 17 MB on a phone.
+
+`elvane-store/includes/images.php`:
+
+- card galleries: only the first photo of the first row loads with the page;
+  the other slides and cards load as they come into view;
+- zoom / lightbox use the "large" copy (≤ 1024 px) instead of the original;
+- resized copies are saved as WebP (600 × 900: about 17 KB instead of 470 KB).
+  The uploaded originals are untouched.
+
+Existing photos get their WebP copies once (about 4 s per photo; keeps the old
+PNG copies so cached pages never show a broken image):
+
+    nohup nice -n 10 wp --allow-root media regenerate --skip-delete --yes > /root/webp-regenerate.log 2>&1 &
+
+Then clear the page cache. Undo: remove the `image_editor_output_format`
+filter and run the same command again (copies go back to PNG).

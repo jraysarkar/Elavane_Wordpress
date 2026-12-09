@@ -191,6 +191,14 @@ function elvane_buy_now_assets() {
 		elvane_store_asset_version( 'assets/buy-now.js' ),
 		array( 'strategy' => 'defer', 'in_footer' => true )
 	);
+	// Colour / size hints on the page instead of WooCommerce's pop-up.
+	wp_enqueue_script(
+		'elvane-product-options',
+		ELVANE_STORE_URL . 'assets/product-options.js',
+		array( 'jquery' ),
+		elvane_store_asset_version( 'assets/product-options.js' ),
+		array( 'in_footer' => true )
+	);
 }
 add_action( 'wp_enqueue_scripts', 'elvane_buy_now_assets' );
 

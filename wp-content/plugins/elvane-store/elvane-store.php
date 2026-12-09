@@ -27,6 +27,7 @@ require_once ELVANE_STORE_DIR . 'includes/banners.php';
 require_once ELVANE_STORE_DIR . 'includes/site-settings.php';
 require_once ELVANE_STORE_DIR . 'includes/home-sections.php';
 require_once ELVANE_STORE_DIR . 'includes/page-cache.php';
+require_once ELVANE_STORE_DIR . 'includes/images.php';
 
 /**
  * Asset version: file modification time, so every deploy busts caches.

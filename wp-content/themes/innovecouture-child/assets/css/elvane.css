@@ -2047,6 +2047,34 @@ ul.products li.product.elvane-reveal:nth-child(4n) {
 	opacity: 0.35;
 }
 
+/* Before a colour/size is chosen the button looks ready; tapping it shows
+   which option is missing (elvane-store product-options.js). Dimmed only
+   for a sold-out combination. */
+.single-product .summary .single_add_to_cart_button.disabled.wc-variation-selection-needed {
+	opacity: 1;
+}
+
+.single-product .summary .elvane-option-hint {
+	margin: 8px 0 0;
+	color: #b3261e;
+	font: 400 12px/1.4 var(--elvane-font);
+	letter-spacing: 0.02em;
+	animation: elvane-hint-in 0.25s ease-out;
+}
+
+.single-product .summary .elvane-option-needed .variable-item:not(.selected) {
+	box-shadow: 0 0 0 1px #b3261e !important;
+}
+
+@keyframes elvane-hint-in {
+	from { opacity: 0; transform: translateY(-4px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.single-product .summary .elvane-option-hint { animation: none; }
+}
+
 /* "Buy now" (elvane-store plugin): full-width outline button under Add to cart */
 .single-product .summary .elvane-buy-now {
 	flex: 1 0 100%;

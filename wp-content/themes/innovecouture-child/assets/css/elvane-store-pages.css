@@ -1514,3 +1514,68 @@
 	opacity: 0.5;
 	pointer-events: none;
 }
+
+/* Cart line: compact quantity box (number and − / + the same visual size) */
+.elvane-store-page .wc-block-components-quantity-selector {
+	width: 96px;
+	height: 32px;
+	align-items: stretch;
+}
+
+.elvane-store-page .wc-block-components-quantity-selector input,
+.elvane-store-page .wc-block-components-quantity-selector button {
+	height: 30px !important;
+	min-height: 0 !important;
+	padding: 0 !important;
+	line-height: 30px !important;
+}
+
+.elvane-store-page .wc-block-components-quantity-selector input {
+	width: 32px !important;
+	min-width: 0 !important;
+	font-size: 13px !important;
+}
+
+.elvane-store-page .wc-block-components-quantity-selector button {
+	width: 32px !important;
+	min-width: 0 !important;
+	font: 400 14px/30px var(--elvane-font) !important;
+}
+
+/* Phones: WooCommerce lays each cart line out as a grid. Give the text its
+   own gap from the photo and draw one divider across the whole line. */
+@media (max-width: 767px) {
+	.elvane-store-page .wc-block-cart-items__row {
+		grid-template-columns: 96px minmax(0, 1fr) auto !important;
+		column-gap: 14px !important;
+		padding: 20px 0 !important;
+		border-bottom: 1px solid var(--elvane-line);
+	}
+
+	.elvane-store-page .wc-block-cart-items__row td {
+		padding-top: 0 !important;
+		padding-bottom: 0 !important;
+		border-bottom: 0 !important;
+	}
+
+	.elvane-store-page .wc-block-cart-item__image {
+		width: 96px;
+		padding: 0 !important;
+	}
+
+	.elvane-store-page .wc-block-cart-item__image img {
+		width: 96px;
+		max-width: none;
+	}
+
+	.elvane-store-page .wc-block-cart-item__product {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+	}
+
+	.elvane-store-page .wc-block-cart-item__quantity {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+}
